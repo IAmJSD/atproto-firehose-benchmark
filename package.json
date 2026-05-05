@@ -1,0 +1,23 @@
+{
+  "name": "atproto-firehose-benchmark",
+  "type": "module",
+  "scripts": {
+    "capture": "tsx src/capture.ts",
+    "play": "tsx src/playback.ts",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "canvas": "^3.2.3",
+    "cbor-x": "^1.6.4",
+    "pg": "^8.13.1",
+    "ws": "^8.18.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.5",
+    "@types/pg": "^8.11.10",
+    "@types/ws": "^8.5.13",
+    "tsx": "^4.19.2",
+    "typescript": "^6.0.3",
+    "vitest": "^2.1.8"
+  }
+}
