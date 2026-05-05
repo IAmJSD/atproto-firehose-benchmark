@@ -72,6 +72,6 @@ export function captureFirehose(durationMs: number): Promise<FirehoseEvent[]> {
 }
 
 function normalizeEventType(raw: string): string {
-  if (!raw || typeof raw !== 'string') return 'other';
+  if (!raw) return 'other';
   return raw.replace(/^#/, '').toLowerCase();
 }

@@ -48,16 +48,15 @@ async function streamInsert(events: AnonymizedEvent[]): Promise<{ accepted: numb
   const logPath = `output/insert-errors-${Date.now()}.log`;
   const errLog = createWriteStream(logPath, { flags: 'a' });
   const errorCounts = new Map<string, number>();
-  const seenReasons = new Set<string>();
 
   function recordError(idx: number, ev: AnonymizedEvent | null, err: unknown, reason: string) {
     const key = err instanceof Error ? (err as { code?: string }).code ?? err.message : String(err);
-    errorCounts.set(key, (errorCounts.get(key) ?? 0) + 1);
+    const next = (errorCounts.get(key) ?? 0) + 1;
+    errorCounts.set(key, next);
     const ts = new Date().toISOString();
     const evType = ev?.eventType ?? 'pre-validation';
     errLog.write(`${ts}\tidx=${idx}\ttype=${evType}\treason=${reason}\terror=${key}\n`);
-    if (!seenReasons.has(key)) {
-      seenReasons.add(key);
+    if (next === 1) {
       console.log(`   ⚠ first ${key} (idx ${idx})`);
     }
   }
@@ -106,10 +105,6 @@ async function streamInsert(events: AnonymizedEvent[]): Promise<{ accepted: numb
   console.log(`   draining ${inflight.length - completed} in-flight inserts...`);
   await Promise.allSettled(inflight);
   await pool.end();
-
-  for (let i = 0; i < outcomes.length; i++) {
-    if (!outcomes[i]) outcomes[i] = { ok: false };
-  }
 
   // Summary of error reasons.
   if (errorCounts.size > 0) {

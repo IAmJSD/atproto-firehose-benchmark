@@ -20,10 +20,3 @@ export interface AnonymizedEvent {
   contentPreview: string;
   timestamp: number;
 }
-
-export interface FrameLog {
-  frame: number;
-  eventData: AnonymizedEvent | null;
-  accepted: boolean;
-  error?: string;
-}

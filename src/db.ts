@@ -1,9 +1,6 @@
 import { Pool, PoolClient, PoolConfig } from 'pg';
-import { AnonymizedEvent } from './types.js';
 
 const DB_NAME = 'atproto_demo';
-
-let pool: Pool;
 
 /**
  * Resolve pool config: use DATABASE_URL if set (e.g. hosted Postgres),
@@ -45,8 +42,7 @@ export async function setupTable(): Promise<void> {
     await adminPool.end();
   }
 
-  pool = new Pool(poolConfig());
-
+  const pool = new Pool(poolConfig());
   const client: PoolClient = await pool.connect();
   try {
     await client.query('DROP TABLE IF EXISTS firehose_events');
@@ -65,32 +61,6 @@ export async function setupTable(): Promise<void> {
     console.log('🗄  Table firehose_events ready');
   } finally {
     client.release();
+    await pool.end();
   }
 }
-
-/**
- * Attempt to INSERT the event. Reject if content_preview is empty.
- * Returns { ok: boolean, reason?: string }
- */
-export async function insertEvent(ev: AnonymizedEvent): Promise<{ ok: boolean; reason?: string }> {
-  const client: PoolClient = await pool.connect();
-  try {
-    // Business rule: reject events with empty content preview
-    if (!ev.contentPreview || ev.contentPreview.length < 8) {
-      return { ok: false, reason: 'short content' };
-    }
-    await client.query(
-      `INSERT INTO firehose_events (did_hash, event_type, op_action, op_path, content_preview, ts)
-       VALUES ($1, $2, $3, $4, $5, $6)`,
-      [ev.didhash, ev.eventType, ev.opAction, ev.opPath, ev.contentPreview, ev.timestamp]
-    );
-    return { ok: true };
-  } catch (err: unknown) {
-    const msg = err instanceof Error ? err.message : String(err);
-    return { ok: false, reason: msg };
-  } finally {
-    client.release();
-  }
-}
-
-export { pool };
